@@ -226,6 +226,16 @@ export function toggleWidget(layout, type, enabled) {
     }
   throw new Error("Das Raster ist voll. Entferne zunächst ein Widget.");
 }
+function validCountdownDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
+  if (!match) return false;
+  const [, year, month, day, hour, minute] = match.map(Number);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return month >= 1 && month <= 12 && day >= 1 && day <= days[month - 1] &&
+    hour < 24 && minute < 60;
+}
+
 export function validateDashboard(
   value,
   widgets = { tasks: true, notes: true },
@@ -283,7 +293,7 @@ export function validateDashboard(
       !countdown.title.trim() ||
       countdown.title.length > 80 ||
       typeof countdown.date !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(countdown.date) ||
+      !validCountdownDate(countdown.date) ||
       !Number.isFinite(Date.parse(countdown.date)))
   )
     throw new Error("Ungültiger Countdown.");

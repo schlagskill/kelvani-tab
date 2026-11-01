@@ -87,3 +87,11 @@ test("UI translations include controls and dynamic labels without translating un
   setLanguage("de");
   assert.equal(locale(), "de-DE");
 });
+
+test("countdown rejects impossible dates without rolling them forward",()=>{
+ for(const date of ["2026-02-29T12:00","2026-02-31T12:00","2026-04-31T12:00","2100-02-29T12:00","2026-12-01T24:00"])
+  assert.throws(()=>validateDashboard({...DEFAULT_DASHBOARD,countdown:{title:"Test",date}}),/Countdown/,date);
+ for(const date of ["2028-02-29T12:00","2000-02-29T12:00","2026-04-30T23:59"])
+  assert.equal(validateDashboard({...DEFAULT_DASHBOARD,countdown:{title:"Test",date}}).countdown.date,date);
+});
+
