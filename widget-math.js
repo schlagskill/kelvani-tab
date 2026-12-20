@@ -49,14 +49,19 @@ export function calculate(input) {
   const result = expression();
   if (index !== tokens.length || !Number.isFinite(result))
     throw new Error("Die Rechnung ergibt keinen gültigen Wert.");
-  return Number(result.toPrecision(12));
+  // Only smooth differences consistent with floating-point noise.
+  if (Number.isInteger(result)) return result;
+  const rounded = Number(result.toPrecision(12));
+  return Math.abs(rounded - result) <= Number.EPSILON * Math.abs(result)
+    ? rounded
+    : result;
 }
-export function calendarMonth(year, month) {
+export function calendarMonth(year, month, locale = "de-DE") {
   const first = new Date(year, month, 1),
     days = new Date(year, month + 1, 0).getDate(),
     offset = (first.getDay() + 6) % 7;
   return {
-    label: first.toLocaleDateString("de-DE", {
+    label: first.toLocaleDateString(locale, {
       month: "long",
       year: "numeric",
     }),

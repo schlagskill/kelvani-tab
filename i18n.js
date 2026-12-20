@@ -224,6 +224,7 @@ Object.assign(EN, {
   "Erlaubt: Zahlen, +, −, *, /, % und Klammern.":
     "Allowed: numbers, +, −, *, /, % and parentheses.",
   "Klammer fehlt.": "Missing parenthesis.",
+  "Division durch null ist nicht erlaubt.": "Cannot divide by zero.",
   "Bitte eine http(s)-Adresse ohne Zugangsdaten verwenden.":
     "Please use an HTTP(S) address without embedded credentials.",
   "Ungültige oder doppelte ID.": "Invalid or duplicate ID.",

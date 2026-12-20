@@ -1,3 +1,4 @@
+import { translate } from "../i18n.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -110,4 +111,30 @@ test("calculator rejects division by zero even when a later operation hides it",
     assert.throws(() => calculate(input), Error, input);
   assert.equal(calculate("0 / 2"), 0);
   assert.equal(calculate("1 / (1 / 2)"), 2);
+});
+
+test("calendar titles follow the dashboard language", () => {
+  assert.equal(calendarMonth(2026, 2).label, "März 2026");
+  assert.equal(calendarMonth(2026, 2, "en-GB").label, "March 2026");
+});
+
+test("calculator preserves safe integer digits while smoothing decimal noise", () => {
+  assert.equal(calculate("1000000000000 + 1"), 1000000000001);
+  assert.equal(calculate("-9007199254740991"), Number.MIN_SAFE_INTEGER);
+  assert.equal(calculate("0.1 + 0.2"), 0.3);
+});
+
+test("division and remainder by zero show a localized error", () => {
+  for (const expression of ["1 / 0", "7 % 0"]) {
+    assert.throws(() => calculate(expression), (error) => {
+      assert.equal(translate(error.message, "en"), "Cannot divide by zero.");
+      assert.equal(translate(error.message, "de"), "Division durch null ist nicht erlaubt.");
+      return true;
+    });
+  }
+});
+
+test("calculator keeps significant fractional digits beyond twelve places", () => {
+  assert.equal(calculate("123456789012 + 0.5"), 123456789012.5);
+  assert.equal(calculate("0.123456789012345"), 0.123456789012345);
 });

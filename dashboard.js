@@ -306,18 +306,15 @@ export function mountDashboard({ getState, mutate: persist, flushNotes }) {
       now,
     ));
     lastCalendarDate = now;
-    $(".calendar-title").textContent = new Date(
-      year,
-      month,
-      1,
-    ).toLocaleDateString(locale(), { month: "long", year: "numeric" });
+    const calendar = calendarMonth(year, month, locale());
+    $(".calendar-title").textContent = calendar.label;
     const grid = $("#calendar-days");
     grid.replaceChildren();
     for (const day of locale() === "en-GB"
       ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
       : ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"])
       grid.append(el("span", day, "weekday"));
-    for (const value of calendarMonth(year, month).cells) {
+    for (const value of calendar.cells) {
       const cell = el("span", value ?? "", "calendar-day");
       if (
         value === now.getDate() &&
