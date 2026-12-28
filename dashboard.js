@@ -1,7 +1,7 @@
 import { locale, translate } from "./i18n.js";
 import { motivation, randomMotivationIndex } from "./preferences.js";
 import { WALLPAPERS } from "./wallpapers.js";
-import { parseWeather } from "./weather.js";
+import { weatherErrorMessage, cityResults, citySearchUrl, parseWeather } from "./weather.js";
 import {
   CATALOG,
   DEFAULT_LAYOUT,
@@ -843,14 +843,25 @@ export function mountDashboard({ getState, mutate: persist, flushNotes }) {
       });
     } catch (error) {
       $("#weather-text").textContent =
-        `${error.message} Vorhandene Daten behalten ihren angezeigten Zeitstempel.`;
+        `${weatherErrorMessage(error)} Vorhandene Daten behalten ihren angezeigten Zeitstempel.`;
     }
   }
-  $("#weather-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
+  let citySearchController;
+  function clearCitySearch() {
+    citySearchController?.abort();
+    citySearchController = undefined;
     $("#weather-results").replaceChildren();
     $("#weather-error").textContent = "";
+  }
+  $("#weather-dialog").addEventListener("close", clearCitySearch);
+  $("#weather-city").addEventListener("input", clearCitySearch);
+  $("#weather-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearCitySearch();
+    citySearchController = new AbortController();
+    const { signal } = citySearchController;
     try {
+      const searchUrl = citySearchUrl($("#weather-city").value, locale());
       if (globalThis.chrome?.runtime?.id) {
         const allowed = await chrome.permissions.request({
           origins: [
@@ -861,15 +872,17 @@ export function mountDashboard({ getState, mutate: persist, flushNotes }) {
         if (!allowed)
           throw new Error("Ohne Freigabe wird kein Wetter geladen.");
       }
+      if (signal.aborted) return;
       const response = await fetch(
-        `https://geocoding-api.open-meteo.com/v1/search?${new URLSearchParams({ name: $("#weather-city").value, count: 5, language: "de", format: "json" })}`,
-        { signal: AbortSignal.timeout(10000) },
+        searchUrl,
+        { signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]) },
       );
       if (!response.ok) throw new Error("Ortssuche nicht erreichbar.");
-      const data = await response.json();
-      if (!data.results?.length) throw new Error("Kein Ort gefunden.");
-      for (const item of data.results) {
-        const name = `${item.name}, ${item.admin1 ?? item.country ?? ""}`;
+      const cities = cityResults(await response.json());
+      if (signal.aborted) return;
+      if (!cities.length) throw new Error("Kein Ort gefunden.");
+      for (const item of cities) {
+        const name = item.name;
         $("#weather-results").append(
           button(
             name,
@@ -896,7 +909,8 @@ export function mountDashboard({ getState, mutate: persist, flushNotes }) {
         );
       }
     } catch (error) {
-      $("#weather-error").textContent = error.message;
+      if (!signal.aborted)
+        $("#weather-error").textContent = weatherErrorMessage(error);
     }
   });
   setInterval(tick, 1000);

@@ -197,6 +197,8 @@ const EN = {
   "Die Rechnung ergibt keinen gültigen Wert.":
     "The calculation does not produce a valid result.",
   "Ungültige Rechnung.": "Invalid calculation.",
+  "Die Anfrage hat zu lange gedauert. Bitte versuche es erneut.":
+    "The request timed out. Please try again.",
   "Keine gültigen Wetterdaten.": "No valid weather data.",
   "Wetterdienst nicht erreichbar.": "Weather service unavailable.",
   "Deine Notiz ist noch nicht gespeichert. Bitte zuerst den Fehler beheben.":
@@ -252,6 +254,7 @@ Object.assign(EN, {
   "Ohne Freigabe wird kein Wetter geladen.":
     "Weather cannot load without permission.",
   "Ortssuche nicht erreichbar.": "Location search is unavailable.",
+  "Bitte gib eine Stadt ein.": "Please enter a city.",
   "Kein Ort gefunden.": "No location found.",
   "Vorhandene Daten behalten ihren angezeigten Zeitstempel.":
     "Existing data keeps its displayed timestamp.",
