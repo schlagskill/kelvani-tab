@@ -1,10 +1,20 @@
-# KelvaniTab 0.3.5 — Validation
+# KelvaniTab validation
 
 ## Automated checks
 
-57 Node.js tests cover URL validation/normalized-length limits, backups, failed writes, concurrent transactions, old-data migration, groups, tasks, note conflicts, grid bounds/collisions, all twelve catalogue widgets, hiding without data loss, arithmetic without eval, leap-year calendars, timer deadlines and weather response validation.
+Run `node --test` from the repository root with Node.js 22 or later. For weather changes, run `node --test tests/weather.test.js` separately to isolate failures. Both commands work without browser permissions or a live weather service.
 
-## HTTP browser preview
+The tests cover URL validation/normalized-length limits, backups, failed writes, concurrent transactions, old-data migration, groups, tasks, note conflicts, grid bounds/collisions, all twelve catalogue widgets, hiding without data loss, arithmetic without eval, leap-year calendars, timer deadlines and weather response validation.
+
+## Manual weather checks in Chrome and Edge
+
+1. Start with weather access ungranted. Submit spaces only. Expect a localized validation message and no permission prompt or network request.
+2. Allow access for a valid search. In the Network panel, check that the Open-Meteo search uses `language=en` in English and `language=de` in German.
+3. With network throttling enabled, search for Berlin and immediately change the input to Paris. Berlin results should clear. Submit Paris and verify that only Paris results appear.
+4. Close the dialog during another search and reopen it. Check that no old suggestions or cancellation errors appear.
+5. Delay a weather refresh beyond ten seconds. Verify the timeout message in both languages and check that the last successful update time stays unchanged.
+
+## Historical HTTP browser preview (0.3.5)
 
 Each widget was visually inspected and its relevant controls exercised: calendar navigation, calculator results/errors, focus pause/resume and reload, time zone persistence, countdown editing, catalogue toggles, background presets and local image upload/reload. Existing link/task/note flows also have previous preview checks and storage tests.
 
