@@ -1,7 +1,7 @@
 import { translate } from "../i18n.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { weatherErrorMessage, cityResults, citySearchUrl, parseWeather } from "../weather.js";
+import { fetchWeatherJson, weatherErrorMessage, cityResults, citySearchUrl, parseWeather } from "../weather.js";
 import { DEFAULT_DASHBOARD, validateDashboard } from "../layout.js";
 test("weather validates real provider shape and adds honest fetch timestamp", () =>
   assert.deepEqual(
@@ -68,4 +68,19 @@ test("weather timeouts are localized without masking other errors", () => {
   const retained = message + " Vorhandene Daten behalten ihren angezeigten Zeitstempel.";
   assert.ok(translate(retained, "en").startsWith("The request timed out. Please try again."));
   assert.equal(weatherErrorMessage(new Error("Kein Ort gefunden.")), "Kein Ort gefunden.");
+});
+
+test("weather requests localize network and JSON failures but preserve timeouts", async () => {
+  const message = "Wetterdienst nicht erreichbar.";
+  const run = request => fetchWeatherJson("unused", undefined, message, request);
+  for (const request of [
+    async () => { throw new TypeError("Failed to fetch"); },
+    async () => new Response("<html>"),
+    async () => new Response(null, { status: 503 }),
+  ]) {
+    await assert.rejects(run(request), { message });
+  }
+  const timeout = new DOMException("timeout", "TimeoutError");
+  await assert.rejects(run(async () => { throw timeout; }), error => error === timeout);
+  assert.deepEqual(await run(async () => Response.json({ ok: true })), { ok: true });
 });

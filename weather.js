@@ -52,3 +52,15 @@ export function weatherErrorMessage(error) {
     return "Die Anfrage hat zu lange gedauert. Bitte versuche es erneut.";
   return error.message;
 }
+
+export async function fetchWeatherJson(url, signal, unavailable, request = fetch) {
+  try {
+    const response = await request(url, { signal });
+    if (!response.ok) throw new Error(unavailable);
+    return await response.json();
+  } catch (error) {
+    if (error instanceof TypeError || error instanceof SyntaxError)
+      throw new Error(unavailable, { cause: error });
+    throw error;
+  }
+}

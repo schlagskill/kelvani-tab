@@ -1,7 +1,7 @@
 import { locale, translate } from "./i18n.js";
 import { motivation, randomMotivationIndex } from "./preferences.js";
 import { WALLPAPERS } from "./wallpapers.js";
-import { weatherErrorMessage, cityResults, citySearchUrl, parseWeather } from "./weather.js";
+import { fetchWeatherJson, weatherErrorMessage, cityResults, citySearchUrl, parseWeather } from "./weather.js";
 import {
   CATALOG,
   DEFAULT_LAYOUT,
@@ -824,9 +824,10 @@ export function mountDashboard({ getState, mutate: persist, flushNotes }) {
         current: "temperature_2m,relative_humidity_2m",
         timezone: "auto",
       });
-      const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
-      if (!response.ok) throw new Error("Wetterdienst nicht erreichbar.");
-      const current = parseWeather(await response.json());
+      const data = await fetchWeatherJson(
+        url, AbortSignal.timeout(10000), "Wetterdienst nicht erreichbar.",
+      );
+      const current = parseWeather(data);
       await mutate((s) => {
         if (
           s.dashboard.weather?.latitude !== location.latitude ||
@@ -873,12 +874,11 @@ export function mountDashboard({ getState, mutate: persist, flushNotes }) {
           throw new Error("Ohne Freigabe wird kein Wetter geladen.");
       }
       if (signal.aborted) return;
-      const response = await fetch(
-        searchUrl,
-        { signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]) },
+      const data = await fetchWeatherJson(
+        searchUrl, AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+        "Ortssuche nicht erreichbar.",
       );
-      if (!response.ok) throw new Error("Ortssuche nicht erreichbar.");
-      const cities = cityResults(await response.json());
+      const cities = cityResults(data);
       if (signal.aborted) return;
       if (!cities.length) throw new Error("Kein Ort gefunden.");
       for (const item of cities) {
